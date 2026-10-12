@@ -298,6 +298,16 @@
       animation: twinkle 0.8s ease-in-out infinite alternate;
     }
 
+    /* The blimp turns about its own middle as it flies, apart from its mast. */
+    .airship {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .mast-light {
+      animation: twinkle 0.8s ease-in-out infinite alternate;
+    }
+
     .blimp-name {
       font-family: var(--font);
       font-size: 16px;
@@ -864,24 +874,52 @@
           <clipPath id="blimp-clip"><use href="#blimp-body" /></clipPath>
           <rect data-tank x="20" y="6" width="162" height="68" />
         </defs>
-        <path class="trim outline" d="M150 20 L176 4 H188 L178 30 Z M150 60 L176 76 H188 L178 50 Z" />
-        <circle class="outline" cx="96" cy="98" r="6" fill="#495057" />
-        <rect class="outline" x="72" y="66" width="48" height="22" rx="9" fill="#ffffff" />
-        <g class="outline" fill="#a0e7ff" style="stroke-width: 3">
-          <circle cx="84" cy="80" r="3.5" />
-          <circle cx="96" cy="80" r="3.5" />
-          <circle cx="108" cy="80" r="3.5" />
+
+        <!-- The mast truck its nose docks to, like the real Goodyear blimps. It stays on the
+             ground (data-ground), parked and waiting when the blimp arrives, and drives away
+             once it takes off (data-moves). It's parked on the grass past the pad's left edge,
+             so it sits lower than the pad (y 123 is about grass level) and reaches outside the
+             drawing to the left. -->
+        <g data-ground data-moves>
+          <!-- the mast, with a brace down to the truck bed -->
+          <path class="outline" fill="none" style="stroke-width: 4" d="M-8 102 L9 66" />
+          <rect x="7" y="42" width="6" height="60" fill="#ffffff" />
+          <path class="trim" d="M7 50 H13 V58 H7 Z M7 66 H13 V74 H7 Z M7 82 H13 V90 H7 Z" />
+          <rect class="outline" x="7" y="42" width="6" height="60" fill="none" style="stroke-width: 3.5" />
+          <rect class="outline" x="9" y="35" width="14" height="10" rx="3" fill="#495057" style="stroke-width: 3.5" />
+          <circle class="mast-light outline" cx="11" cy="30" r="3" fill="#ff595e" style="stroke-width: 2.5" />
+
+          <!-- the truck, facing left: blue cab, flatbed with a yellow stripe, two wheels -->
+          <rect class="outline" x="-20" y="102" width="40" height="12" fill="#2b59c3" />
+          <rect x="-18" y="106" width="36" height="3" fill="#ffd23f" />
+          <path class="outline" fill="#2b59c3" d="M-44 114 V98 L-38 88 H-20 V114 Z" />
+          <rect class="outline" x="-34" y="91" width="10" height="8" rx="1.5" fill="#a0e7ff" style="stroke-width: 3" />
+          <circle cx="-42" cy="107" r="2" fill="#ffd23f" />
+          <circle class="outline" cx="-30" cy="117" r="6" fill="#495057" />
+          <circle class="outline" cx="6" cy="117" r="6" fill="#495057" />
         </g>
 
-        <use href="#blimp-body" fill="#ffffff" />
-        <g data-fuel clip-path="url(#blimp-clip)"></g>
-        <path class="outline" fill="none" style="stroke-width: 3" d="M44 14 C36 30 36 50 44 66" />
-        <!-- textLength squeezes or stretches it to fit, whichever font loads -->
-        <text class="blimp-name" x="99" y="46" text-anchor="middle" textLength="84" lengthAdjust="spacingAndGlyphs">GOOD YEAR</text>
-        <use class="outline" href="#blimp-body" fill="none" />
+        <!-- Everything that flies: it moves on its own, leaving the mast behind (see craft.js). -->
+        <g class="airship" data-moves>
+          <path class="trim outline" d="M150 20 L176 4 H188 L178 30 Z M150 60 L176 76 H188 L178 50 Z" />
+          <circle class="outline" cx="96" cy="98" r="6" fill="#495057" />
+          <rect class="outline" x="72" y="66" width="48" height="22" rx="9" fill="#ffffff" />
+          <g class="outline" fill="#a0e7ff" style="stroke-width: 3">
+            <circle cx="84" cy="80" r="3.5" />
+            <circle cx="96" cy="80" r="3.5" />
+            <circle cx="108" cy="80" r="3.5" />
+          </g>
 
-        <path class="outline" fill="none" d="M120 80 H128" />
-        <ellipse class="blade-y outline" cx="128" cy="80" rx="2.5" ry="10" fill="#adb5bd" />
+          <use href="#blimp-body" fill="#ffffff" />
+          <g data-fuel clip-path="url(#blimp-clip)"></g>
+          <path class="outline" fill="none" style="stroke-width: 3" d="M44 14 C36 30 36 50 44 66" />
+          <!-- textLength squeezes or stretches it to fit, whichever font loads -->
+          <text class="blimp-name" x="99" y="46" text-anchor="middle" textLength="84" lengthAdjust="spacingAndGlyphs">GOOD YEAR</text>
+          <use class="outline" href="#blimp-body" fill="none" />
+
+          <path class="outline" fill="none" d="M120 80 H128" />
+          <ellipse class="blade-y outline" cx="128" cy="80" rx="2.5" ry="10" fill="#adb5bd" />
+        </g>
       </svg>
 
       <svg class="ship" data-name="lander" viewBox="0 0 140 137" aria-hidden="true">

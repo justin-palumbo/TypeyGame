@@ -18,6 +18,7 @@ const Craft = (() => {
   const ARTEMIS_MS = 3800; // Artemis I climbs slower, so its boosters' fall is easy to see
   const BOOSTERS_OFF_MS = 2200; // when Artemis I drops its boosters, about a quarter of the way up
   const ASCENT_MS = 3200; // the lander's top stage rises a little slower than most takeoffs
+  const BLIMP_MS = 3000; // a little longer, so its mast truck has time to drive away too
   const WOBBLE_MS = 600; // how long a craft shakes before it explodes
   const DEBRIS = ["#ff595e", "#ff8c42", "#ffd23f", "#495057", "#adb5bd", "#ffffff"];
 
@@ -107,17 +108,38 @@ const Craft = (() => {
         return fly([{ ...ON_PAD, easing: "ease-in" }, at(0, "-6vh", { offset: 0.35, easing: "ease-in" }), IN_SPACE]);
       },
     },
-    // Drift down from the sky, leveling off as it lands.
+    // Drift down from the sky and dock nose-first at the mast on its truck, leveling off. The
+    // blimp itself (.airship) moves separately from the truck, which is parked there already.
     blimp: {
       land: () => {
-        ship.animate([tilt(-5), tilt(0)], { duration: 1600 });
-        return fly([{ ...at("40vw", "-60vh"), easing: SOFT }, ON_PAD], 1600);
+        const { vw, vh } = drawingUnits();
+        const from = `translate(${40 * vw}px, ${-60 * vh}px) rotate(-5deg)`;
+        return ship.querySelector(".airship").animate(
+          [{ transform: from, easing: SOFT }, { transform: "translate(0px, 0px) rotate(0deg)" }],
+          { duration: 1600, fill: "forwards" },
+        );
       },
-      // Float up nose-first and putter away.
+      // Let go of the mast, rise up and back to clear it, then tip nose-up and putter away over
+      // it. Once the nose is clear, the mast truck drives off the other way, speeding up.
       takeOff: () => {
-        Sound.chop(TAKEOFF_MS / 1000, 18);
-        ship.animate([tilt(0), tilt(6, { offset: 0.35 }), tilt(6)], { duration: TAKEOFF_MS });
-        return fly([{ ...ON_PAD, easing: "ease-in" }, at("-4vw", "-8vh", { offset: 0.35, easing: "ease-in" }), at("-50vw", "-115vh")]);
+        Sound.chop(BLIMP_MS / 1000, 18);
+        const { vw, vh, toTop } = drawingUnits();
+        ship.querySelector("[data-ground]").animate(
+          [
+            { transform: "translate(0px, 0px)" },
+            { transform: "translate(0px, 0px)", offset: 0.25, easing: "ease-in" },
+            { transform: `translate(${-90 * vw}px, 0px)` },
+          ],
+          { duration: BLIMP_MS, fill: "forwards" },
+        );
+        return ship.querySelector(".airship").animate(
+          [
+            { transform: "translate(0px, 0px) rotate(0deg)", easing: "ease-in" },
+            { transform: `translate(${2 * vw}px, ${-8 * vh}px) rotate(6deg)`, offset: 0.35, easing: "ease-in" },
+            { transform: `translate(${-50 * vw}px, ${-(toTop + 120)}px) rotate(6deg)` },
+          ],
+          { duration: BLIMP_MS, fill: "forwards" },
+        );
       },
     },
     // Slow down, hover just above the ground, then set down on the descent engine.
@@ -132,9 +154,7 @@ const Craft = (() => {
           duration: 200,
           fill: "forwards",
         });
-        // Far enough up, in the drawing's own units, for the stage to clear the top of the screen.
-        const box = ship.getBoundingClientRect();
-        const rise = (box.bottom / box.height) * ship.viewBox.baseVal.height + 10;
+        const rise = drawingUnits().toTop + 10; // far enough up to clear the top of the screen
         return ship.querySelector(".ascent").animate(
           [ON_PAD, { ...ON_PAD, offset: 0.15, easing: SPEED_UP }, at(0, `${-rise}px`)],
           { duration: ASCENT_MS, fill: "forwards" },
@@ -265,6 +285,15 @@ const Craft = (() => {
   function stopFlying() {
     [craftEl, ship, ...ship.querySelectorAll("[data-moves]")].forEach((el) =>
       el.getAnimations().forEach((a) => a.cancel()));
+  }
+
+  // For moving a part inside the ship's drawing, which works in the drawing's own units: how
+  // many of them make 1vw and 1vh on screen, and how many from the ship's bottom edge up to
+  // the top of the screen.
+  function drawingUnits() {
+    const box = ship.getBoundingClientRect();
+    const perPx = ship.viewBox.baseVal.width / box.width;
+    return { vw: (innerWidth / 100) * perPx, vh: (innerHeight / 100) * perPx, toTop: box.bottom * perPx };
   }
 
   // Moves the whole craft, and stays where it ends: after a takeoff, that's off screen.
