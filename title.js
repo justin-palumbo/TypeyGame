@@ -1,16 +1,17 @@
 // The title screen: the game's name over the first scene, with no craft yet, and a button
 // for each mode. Arrow keys move the highlight and Enter starts it, or click a button.
-// While a mode is playing, Escape stops it and comes back here.
+// While a mode is playing, Escape or the home button stops it and comes back here.
 // Each mode is an object with start() and stop(), like TypingGame.
 // The page starts with body.on-title, which hides the launch pad until a mode begins.
 
 (() => {
   const COLORS = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93"];
-  const MODES = { typing: TypingGame, "most-least": MostLeast }; // by each button's data-mode
+  const MODES = { typing: TypingGame, "most-least": MostLeast, "color-game": ColorGame }; // by data-mode
 
   const titleEl = document.getElementById("title");
   const nameEl = document.getElementById("title-name");
   const modeBtns = [...document.querySelectorAll(".mode")];
+  const homeBtn = document.getElementById("home");
 
   let mode = null; // the mode being played, or null while on the title screen
   let selected = 0; // index into modeBtns
@@ -19,6 +20,10 @@
   select(0);
   Page.showScene(0);
   window.addEventListener("keydown", onKey);
+  homeBtn.addEventListener("click", () => {
+    homeBtn.blur(); // so key presses don't re-trigger the button
+    if (mode) backToTitle();
+  });
   modeBtns.forEach((btn, i) => {
     btn.addEventListener("click", () => play(MODES[btn.dataset.mode]));
     btn.addEventListener("mouseenter", () => select(i));
@@ -67,6 +72,7 @@
   function play(game) {
     if (mode) return; // Enter on a focused button also clicks it
     mode = game;
+    homeBtn.hidden = false;
     document.body.classList.remove("on-title");
     game.start();
     fadeTitle([{ opacity: 1 }, { opacity: 0, transform: "scale(1.1)" }]).onfinish = () => (titleEl.hidden = true);
@@ -75,6 +81,7 @@
   function backToTitle() {
     mode.stop();
     mode = null;
+    homeBtn.hidden = true;
     document.body.classList.add("on-title");
     Page.showScene(0);
     titleEl.hidden = false;

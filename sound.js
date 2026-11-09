@@ -1,19 +1,78 @@
 // Every sound the game makes, built from tones and noise with the Web Audio API
-// (no sound files), plus speech. Shared by every mode.
+// (no sound files), plus speech. Shared by every mode. Everything plays through one
+// volume control, set with the speaker button in the corner and remembered by the browser.
 
 const Sound = (() => {
   // C major pentatonic, so any run of chimes sounds pleasant.
   const SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
 
+  // The speaker button's settings, loudest first; each click moves to the next.
+  const LEVELS = [
+    { volume: 1, label: "Sound: loud" },
+    { volume: 0.5, label: "Sound: medium" },
+    { volume: 0.2, label: "Sound: quiet" },
+    { volume: 0, label: "Sound: off" },
+  ];
+  const STORAGE_KEY = "launch-and-learn-volume";
+
+  const volumeBtn = document.getElementById("volume");
+
   let audio = null;
+  let master = null; // every sound goes through this, at the chosen volume
+  let level = loadLevel(); // index into LEVELS
   let uhOhUntil = 0; // audio time when the current "uh-oh" finishes
 
+  showLevel();
+  volumeBtn.addEventListener("click", nextLevel);
+
   return { SCALE, wake, stop, chime, fanfare, uhOh, warble, rumble, chop, boom, say };
+
+  // Loud, medium, quiet, off, and around again.
+  function nextLevel() {
+    level = (level + 1) % LEVELS.length;
+    if (master) master.gain.value = LEVELS[level].volume;
+    if (LEVELS[level].volume === 0 && "speechSynthesis" in window) speechSynthesis.cancel();
+    showLevel();
+    saveLevel();
+    volumeBtn.blur(); // so key presses don't re-trigger the button
+    wake();
+    chime(SCALE[4], 0, 0.25); // a sample of the new volume
+  }
+
+  // The icon's sound waves (or its X, when off) show the level.
+  function showLevel() {
+    volumeBtn.dataset.level = level;
+    volumeBtn.title = LEVELS[level].label;
+    volumeBtn.setAttribute("aria-label", LEVELS[level].label);
+  }
+
+  // The browser may refuse storage (private windows, blocked site data); then it's just loud.
+  function loadLevel() {
+    try {
+      const saved = Number(localStorage.getItem(STORAGE_KEY));
+      return Number.isInteger(saved) && saved >= 0 && saved < LEVELS.length ? saved : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function saveLevel() {
+    try {
+      localStorage.setItem(STORAGE_KEY, level);
+    } catch {
+      // not remembered this time
+    }
+  }
 
   // Browsers only allow audio after a key press or click, so start it lazily.
   function wake() {
     if (!CONFIG.sounds) return;
-    if (!audio) audio = new AudioContext();
+    if (!audio) {
+      audio = new AudioContext();
+      master = audio.createGain();
+      master.gain.value = LEVELS[level].volume;
+      master.connect(audio.destination);
+    }
     if (audio.state === "suspended") audio.resume();
   }
 
@@ -23,6 +82,7 @@ const Sound = (() => {
     // Closing the audio cuts off any sound mid-play; the next key press opens it again.
     audio?.close();
     audio = null;
+    master = null;
     uhOhUntil = 0;
   }
 
@@ -36,7 +96,7 @@ const Sound = (() => {
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    osc.connect(gain).connect(audio.destination);
+    osc.connect(gain).connect(master);
     osc.start(t);
     osc.stop(t + length);
   }
@@ -76,7 +136,7 @@ const Sound = (() => {
     gain.gain.setValueAtTime(0.2, t + length - 0.6);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
 
-    osc.connect(gain).connect(audio.destination);
+    osc.connect(gain).connect(master);
     [osc, wobble].forEach((o) => {
       o.start(t);
       o.stop(t + length);
@@ -95,7 +155,7 @@ const Sound = (() => {
     filter.frequency.setValueAtTime(from, t);
     filter.frequency.exponentialRampToValueAtTime(to, t + length);
 
-    source.connect(filter).connect(swell(t, length, 2)).connect(audio.destination);
+    source.connect(filter).connect(swell(t, length, 2)).connect(master);
     source.start(t);
   }
 
@@ -119,7 +179,7 @@ const Sound = (() => {
     depth.gain.value = 0.5;
     flipper.connect(depth).connect(pulse.gain);
 
-    source.connect(filter).connect(pulse).connect(swell(t, length, 2.5)).connect(audio.destination);
+    source.connect(filter).connect(pulse).connect(swell(t, length, 2.5)).connect(master);
     source.start(t);
     flipper.start(t);
     flipper.stop(t + length);
@@ -139,7 +199,7 @@ const Sound = (() => {
     gain.gain.exponentialRampToValueAtTime(2, t + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
 
-    source.connect(filter).connect(gain).connect(audio.destination);
+    source.connect(filter).connect(gain).connect(master);
     source.start(t);
   }
 
@@ -162,9 +222,10 @@ const Sound = (() => {
   }
 
   function say(text) {
-    if (!("speechSynthesis" in window)) return;
+    if (!("speechSynthesis" in window) || LEVELS[level].volume === 0) return;
     speechSynthesis.cancel(); // don't let a fast typist queue up a backlog
     const utterance = new SpeechSynthesisUtterance(text);
+    utterance.volume = LEVELS[level].volume;
     utterance.rate = 0.85;
     utterance.pitch = 1.2;
     speechSynthesis.speak(utterance);

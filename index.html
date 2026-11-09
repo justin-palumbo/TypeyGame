@@ -356,7 +356,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5vh;
+      gap: 4vh;
     }
 
     #title[hidden] {
@@ -365,7 +365,7 @@
 
     #title-name {
       margin: 0;
-      font-size: min(9.5vw, 16vh);
+      font-size: min(8.5vw, 13vh);
       font-weight: 600;
       line-height: 1.1;
       white-space: nowrap;
@@ -375,19 +375,21 @@
       animation: bounce 2.4s ease-in-out infinite;
     }
 
+    /* A column of equal-width buttons, one per mode. */
     #menu {
       display: flex;
-      gap: 3vw;
+      flex-direction: column;
+      gap: 1.8vh;
     }
 
     .mode {
-      padding: 0.25em 1em;
+      padding: 0.2em 1em;
       border: 6px solid var(--outline);
       border-radius: 999px;
       background: #ffffff;
       color: var(--outline);
       font-family: var(--font);
-      font-size: min(4.5vw, 7vh);
+      font-size: min(4vw, 5.5vh);
       font-weight: 600;
       cursor: pointer;
     }
@@ -403,7 +405,7 @@
     }
 
     #menu-hint {
-      margin: -3vh 0 0;
+      margin: -2vh 0 0;
       color: var(--outline);
       font-size: min(2.5vw, 3.5vh);
       opacity: 0.6;
@@ -551,6 +553,144 @@
       font-weight: 600;
     }
 
+    /* The Color Game covers the scenery with a tabletop: the page fills the top, the
+       palette sits lower left and the buttons lower right. */
+    /* Striped wallpaper behind the page. The stripes are lined up so one runs right through
+       the palette's thumb hole, making it plain that the hole is a hole, not a paint: the
+       hole is at 89 of the palette's 320 units across, and the palette is 32vh wide (21vh
+       tall at 320:210), 2vw from the left. */
+    #color-game {
+      --stripe-w: 1.1vh;
+      --stripe-every: 5vh;
+      position: fixed;
+      inset: 0;
+      background-color: #f7f0e1;
+      background-image: linear-gradient(90deg, #e6d2a8 0 var(--stripe-w), transparent var(--stripe-w));
+      background-size: var(--stripe-every) 100%;
+      background-position: calc(2vw + 32vh * 89 / 320 - var(--stripe-w) / 2) 0;
+    }
+
+    #color-game[hidden] {
+      display: none;
+    }
+
+    /* As big as fits above the palette, keeping the pages' 8:5 shape. */
+    #coloring-page {
+      position: absolute;
+      top: 2vh;
+      left: 50%;
+      translate: -50% 0;
+      width: min(96vw, 116vh);
+      aspect-ratio: 8 / 5;
+    }
+
+    .coloring {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border: 6px solid var(--outline);
+      border-radius: 1.2vh;
+    }
+
+    .coloring .region {
+      fill: #ffffff;
+      stroke: #1b1b1b;
+      stroke-width: 3;
+      stroke-linejoin: round;
+      cursor: pointer;
+      transition: fill 0.25s;
+    }
+
+    .coloring .ink {
+      fill: none;
+      stroke: #1b1b1b;
+      stroke-width: 3;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+
+    .coloring .ink.dashed {
+      stroke-dasharray: 18 14;
+    }
+
+    .coloring .ink-text {
+      fill: #1b1b1b;
+      font-family: var(--font);
+      font-weight: 600;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    /* The picked shape's outline: dashes that march around it, drawn over everything. */
+    .coloring .highlight {
+      fill: none;
+      stroke: #1982c4;
+      stroke-width: 6;
+      stroke-dasharray: 14 10;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      pointer-events: none;
+      animation: march 0.6s linear infinite;
+    }
+
+    @keyframes march {
+      to { stroke-dashoffset: -24; }
+    }
+
+    #palette {
+      position: absolute;
+      left: 2vw;
+      bottom: 1.5vh;
+      height: 21vh;
+      aspect-ratio: 320 / 210;
+      overflow: visible;
+    }
+
+    .palette-board {
+      fill: #e0b67a;
+      stroke: var(--outline);
+      stroke-width: 5;
+    }
+
+    .paint {
+      stroke: var(--outline);
+      stroke-width: 4;
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: scale 0.15s;
+    }
+
+    .paint:hover {
+      scale: 1.12;
+    }
+
+    #color-tools {
+      position: absolute;
+      right: 2vw;
+      bottom: 4vh;
+      display: flex;
+      gap: 1.2vw;
+    }
+
+    .tool {
+      padding: 0.25em 0.9em;
+      border: 5px solid var(--outline);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--outline);
+      font-family: var(--font);
+      font-size: min(2.6vw, 4.2vh);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tool:hover {
+      background: #fff3b0;
+    }
+
     #confetti {
       position: fixed;
       inset: 0;
@@ -559,10 +699,11 @@
       pointer-events: none;
     }
 
-    #fullscreen {
+    /* The small buttons in the top-right corner: home (only during a game), sound, full screen.
+       Faint until pointed at, so they don't distract. */
+    .corner-button {
       position: fixed;
       top: 12px;
-      right: 12px;
       display: grid;
       place-items: center;
       width: 40px;
@@ -576,8 +717,38 @@
       opacity: 0.5;
     }
 
-    #fullscreen:hover {
+    .corner-button:hover {
       opacity: 1;
+    }
+
+    .corner-button[hidden] {
+      display: none;
+    }
+
+    #fullscreen {
+      right: 12px;
+    }
+
+    #volume {
+      right: 60px;
+    }
+
+    #home {
+      right: 108px;
+    }
+
+    /* The speaker button's waves show the volume: three for loud down to one for quiet,
+       and an X for off. */
+    #volume .mute,
+    #volume[data-level="1"] .wave-3,
+    #volume[data-level="2"] .wave-3,
+    #volume[data-level="2"] .wave-2,
+    #volume[data-level="3"] .wave {
+      display: none;
+    }
+
+    #volume[data-level="3"] .mute {
+      display: inline;
     }
   </style>
 </head>
@@ -977,12 +1148,51 @@
     <div id="menu">
       <button class="mode" data-mode="typing">Typing</button>
       <button class="mode" data-mode="most-least">Most and Least</button>
+      <button class="mode" data-mode="color-game">Color Game</button>
     </div>
-    <p id="menu-hint">← → to choose, Enter to start</p>
+    <p id="menu-hint">↑ ↓ to choose, Enter to start</p>
+  </div>
+
+  <!-- The Color Game: a coloring page over a tabletop, with the paints and buttons below. -->
+  <div id="color-game" hidden>
+    <div id="coloring-page"></div>
+    <svg id="palette" viewBox="0 0 320 210" aria-label="Paints">
+      <!-- a wooden palette, with a thumb hole (evenodd cuts it out). The hole is small, oval
+           and rimmed in darker wood, so it can't be mistaken for a white paint. -->
+      <path class="palette-board" fill-rule="evenodd"
+            d="M160 10 C245 10 310 50 310 105 C310 160 245 200 160 200 C75 200 10 160 10 105 C10 50 75 10 160 10 Z
+               M77 146 a12 16 0 1 0 24 0 a12 16 0 1 0 -24 0 Z" />
+      <ellipse cx="89" cy="146" rx="16" ry="20" fill="none" stroke="#b8894a" stroke-width="5" pointer-events="none" />
+      <ellipse cx="89" cy="146" rx="12" ry="16" fill="none" stroke="#1b1b1b" stroke-width="4" pointer-events="none" />
+      <g id="paints"></g>
+    </svg>
+    <div id="color-tools">
+      <button class="tool" id="undo-color">↶ Undo</button>
+      <button class="tool" id="reset-page">Start over</button>
+      <button class="tool" id="next-page">Next picture ➜</button>
+    </div>
   </div>
 
   <canvas id="confetti"></canvas>
-  <button id="fullscreen" title="Full screen" aria-label="Full screen">
+  <!-- Back to the title screen, like Escape; only shown while a game is playing (see title.js). -->
+  <button class="corner-button" id="home" title="Back to the menu" aria-label="Back to the menu" hidden>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 11.5L12 4l9 7.5" />
+      <path d="M5.5 10v10h13V10" />
+      <path d="M10 20v-6h4v6" />
+    </svg>
+  </button>
+  <!-- Steps through loud, medium, quiet and off (see sound.js). -->
+  <button class="corner-button" id="volume" title="Sound" aria-label="Sound">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+      <path class="wave wave-1" d="M16 9.5a3.5 3.5 0 0 1 0 5" />
+      <path class="wave wave-2" d="M18.5 7a7 7 0 0 1 0 10" />
+      <path class="wave wave-3" d="M21 4.5a10.5 10.5 0 0 1 0 15" />
+      <path class="mute" d="M16 9l6 6M22 9l-6 6" />
+    </svg>
+  </button>
+  <button class="corner-button" id="fullscreen" title="Full screen" aria-label="Full screen">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
     </svg>
@@ -995,6 +1205,8 @@
   <script src="craft.js"></script>
   <script src="typeygame.js"></script>
   <script src="mostleast.js"></script>
+  <script src="coloringpages.js"></script>
+  <script src="colorgame.js"></script>
   <script src="title.js"></script>
 </body>
 </html>
