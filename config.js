@@ -55,6 +55,15 @@ const CONFIG = {
     firstCraft: "artemis",    // every game starts with Artemis I on the pad; then each scene's own craft
   },
 
+  // Count Distinct: a row of shapes, colored with a few different crayons; press how many.
+  countDistinct: {
+    shapes: 4,          // shapes on the card
+    mostColors: 3,      // each round uses 1 up to this many different colors (no more than `shapes`, or 8)
+    answersToLaunch: 5, // right answers that fill the tank and launch the craft
+    strikes: 3,         // wrong answers before the craft explodes and the tank starts over (0 for never)
+    firstScene: "cave", // every game starts in the cave, with its goblin rocket; then on through the scenes
+  },
+
   // Each launch moves on to the next scene, looping back to the first.
   // `backdrop` floats far off in the sky: "moon", "earth" or "saturn".
   // `craters` is the crater color; leave it (or `stars`, `clouds`, `backdrop`) out for plain ground or sky.
@@ -63,10 +72,6 @@ const CONFIG = {
   // "helicopter", "balloon", "blimp", "lander", "ufo", "artemis" or "goblin-rocket" (which
   // hangs from a cave ceiling and drills into the floor). Leave it out for just the rocket.
   scenes: [
-    {
-      name: "cave", sky: "#2b2320", ground: "#5a4636", craters: "#3d3027", cave: true,
-      craft: ["goblin-rocket"],
-    },
     {
       name: "earth", sky: "#bde0fe", ground: "#95d5b2", clouds: true, backdrop: "moon",
       craft: ["rocket", "airplane", "helicopter", "balloon", "blimp"],
@@ -78,6 +83,10 @@ const CONFIG = {
     {
       name: "mars", sky: "#2b1030", ground: "#d9622b", craters: "#a8461c", stars: true, backdrop: "saturn",
       craft: ["rocket", "ufo"],
+    },
+    {
+      name: "cave", sky: "#2b2320", ground: "#5a4636", craters: "#3d3027", cave: true,
+      craft: ["goblin-rocket"],
     },
   ],
 

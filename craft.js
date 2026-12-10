@@ -227,7 +227,9 @@ const Craft = (() => {
     ship = shipEls.find((el) => el.dataset.name === pick) || shipEls[0];
     shipEls.forEach((el) => el.classList.toggle("shown", el === ship));
     ship.style.translate = "";
-    if (FLIGHTS[ship.dataset.name].hangs) hang();
+    const hangs = Boolean(FLIGHTS[ship.dataset.name].hangs);
+    document.body.classList.toggle("craft-hangs", hangs); // so questions can move out from under it
+    if (hangs) hang();
     emptyTank(slices);
     land();
   }
@@ -294,6 +296,7 @@ const Craft = (() => {
   function stop() {
     clearTimeout(boomTimer);
     clearTimeout(impactTimer);
+    document.body.classList.remove("craft-hangs");
     boomEl.getAnimations().forEach((a) => a.cancel());
     stopFlying();
     craftEl.classList.remove("lit");

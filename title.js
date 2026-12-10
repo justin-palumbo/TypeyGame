@@ -6,7 +6,12 @@
 
 (() => {
   const COLORS = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93"];
-  const MODES = { typing: TypingGame, "most-least": MostLeast, "color-game": ColorGame }; // by data-mode
+  const MODES = { // by each button's data-mode
+    typing: TypingGame,
+    "most-least": MostLeast,
+    "count-distinct": CountDistinct,
+    "color-game": ColorGame,
+  };
 
   const titleEl = document.getElementById("title");
   const nameEl = document.getElementById("title-name");

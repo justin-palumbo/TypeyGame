@@ -496,6 +496,17 @@
       display: none;
     }
 
+    /* With a craft hanging from the ceiling (the goblin rocket, in the cave), the question
+       slides down to the lower part of the screen, out from under it and the stalactites. */
+    #quiz {
+      transition: top 0.6s ease-in-out, bottom 0.6s ease-in-out;
+    }
+
+    .craft-hangs #quiz {
+      top: 38vh;
+      bottom: var(--ground-h);
+    }
+
     #quiz-prompt {
       margin: 0;
       color: var(--empty);
@@ -563,6 +574,54 @@
     }
 
     .choice.wrong .choice-box {
+      opacity: 0.5;
+    }
+
+    /* Count Distinct: a row of shapes on a white card, with the number keys underneath. */
+    .count-round {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3vh;
+    }
+
+    .shape-card {
+      display: flex;
+      gap: 2vw;
+      padding: 3vh 3vw;
+      background: #ffffff;
+      border: 6px solid var(--outline);
+      border-radius: 3vh;
+    }
+
+    .shape-card svg {
+      display: block;
+      width: min(14vh, 11vw);
+      aspect-ratio: 1;
+      overflow: visible;
+    }
+
+    .shape {
+      stroke: #1b1b1b;
+      stroke-width: 4;
+      stroke-linejoin: round;
+    }
+
+    .count-keys {
+      display: flex;
+      gap: 3vw;
+    }
+
+    .count-key {
+      cursor: pointer;
+      transition: box-shadow 0.2s, opacity 0.2s;
+    }
+
+    .count-key.right {
+      box-shadow: 0 0.12em 0 var(--outline), 0 0 0 8px #ffca3a, 0 0 32px 12px #ffca3a;
+    }
+
+    .count-key.wrong {
       opacity: 0.5;
     }
 
@@ -1347,6 +1406,7 @@
     <div id="menu">
       <button class="mode" data-mode="typing">Typing</button>
       <button class="mode" data-mode="most-least">Most and Least</button>
+      <button class="mode" data-mode="count-distinct">Count Distinct</button>
       <button class="mode" data-mode="color-game">Color Game</button>
     </div>
     <p id="menu-hint">↑ ↓ to choose, Enter to start</p>
@@ -1403,7 +1463,9 @@
   <script src="sound.js"></script>
   <script src="craft.js"></script>
   <script src="typeygame.js"></script>
+  <script src="mission.js"></script>
   <script src="mostleast.js"></script>
+  <script src="countdistinct.js"></script>
   <script src="coloringpages.js"></script>
   <script src="colorgame.js"></script>
   <script src="title.js"></script>
