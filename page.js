@@ -1,5 +1,5 @@
 // Shared by the title screen and every mode: the page's colors and font from config.js,
-// the scenery for each scene (sky, ground, stars, clouds, backdrop), confetti, the
+// the scenery for each scene (sky, ground, stars, clouds, cave walls, backdrop), confetti, the
 // full-screen button, and a few small motions and helpers.
 
 const Page = (() => {
@@ -46,7 +46,7 @@ const Page = (() => {
   // Fades the sky, ground and scenery over to CONFIG.scenes[index], and returns that scene.
   function showScene(index) {
     const scene = CONFIG.scenes[index];
-    const { sky, ground, craters, stars, clouds, backdrop } = scene;
+    const { sky, ground, craters, stars, clouds, backdrop, cave } = scene;
     const root = document.documentElement.style;
     root.setProperty("--sky", sky);
     root.setProperty("--ground", ground);
@@ -55,6 +55,7 @@ const Page = (() => {
     document.body.classList.toggle("cratered", Boolean(craters));
     document.body.classList.toggle("starry", Boolean(stars));
     document.body.classList.toggle("cloudy", Boolean(clouds));
+    document.body.classList.toggle("cavern", Boolean(cave));
     backdropEls.forEach((el) => el.classList.toggle("shown", el.dataset.name === backdrop));
     return scene;
   }

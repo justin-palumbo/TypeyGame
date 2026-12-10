@@ -19,19 +19,57 @@ const Craft = (() => {
   const BOOSTERS_OFF_MS = 2200; // when Artemis I drops its boosters, about a quarter of the way up
   const ASCENT_MS = 3200; // the lander's top stage rises a little slower than most takeoffs
   const BLIMP_MS = 3000; // a little longer, so its mast truck has time to drive away too
+  const GOBLIN_MS = 3400; // the goblin rocket's fall to the floor and its dig down into it
+  const CEILING = 0.05; // hanging craft hang this far below the top of the screen (of its height)
+  const DIRT = ["#8b5e34", "#6b4226", "#a0522d", "#495057", "#adb5bd", "#c9a227"];
   const WOBBLE_MS = 600; // how long a craft shakes before it explodes
   const DEBRIS = ["#ff595e", "#ff8c42", "#ffd23f", "#495057", "#adb5bd", "#ffffff"];
 
   // How each craft lands and takes off. Both return the animation that moves #craft;
   // tilts and wobbles go on the ship itself, so the two combine.
   // Left-facing craft (plane, helicopter, blimp) tip their nose up with a positive tilt.
-  // `rollsIn` craft arrive along the ground with their engines off; `leavesBase` craft take
-  // off without their main engine, because only their top stage leaves.
+  // `quietArrival` craft arrive with their engines off (rolled in, or lowered on a cable);
+  // `leavesBase` craft take off without their main engine, because only their top stage
+  // leaves; `hangs` craft rest hanging from the ceiling instead of standing on the pad.
   const FLIGHTS = {
+    // The goblin rocket, which only lives in the cave: it's lowered nose-down on a cable to
+    // hang from the ceiling. At launch the cable lets go, it fires straight down, hits the
+    // floor in a burst of dirt, and drills its way down out of sight. Everything below the
+    // floor line is clipped away, so it really looks like it's digging in.
+    "goblin-rocket": {
+      hangs: true,
+      quietArrival: true,
+      land: () => fly([{ ...IN_SPACE, easing: "ease-out" }, ON_PAD], 1600),
+      takeOff: () => {
+        const drop = hangDrop;
+        const aboveFloor = (depth) => `polygon(-200% -1000%, 300% -1000%, 300% calc(100% - (${depth})), -200% calc(100% - (${depth})))`;
+        Sound.rumble(GOBLIN_MS / 1000, 300, 900);
+        ship.animate(SHAKE, { duration: 400 });
+        ship.querySelector(".goblin-cable").animate(
+          [{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-60px)", opacity: 0 }],
+          { duration: 400, fill: "forwards" },
+        );
+        // It hits the floor 38% of the way through.
+        impactTimer = setTimeout(() => {
+          puffSmoke();
+          Page.confetti(ship, DIRT);
+          Sound.chop(2, 45);
+        }, GOBLIN_MS * 0.38);
+        return craftEl.animate(
+          [
+            { transform: "translate(0, 0)", clipPath: aboveFloor("0px") },
+            { transform: "translate(0, 0)", clipPath: aboveFloor("0px"), offset: 0.12, easing: "ease-in" },
+            { transform: `translate(0, ${drop}px)`, clipPath: aboveFloor(`${drop}px`), offset: 0.38 },
+            { transform: `translate(0, calc(${drop}px + 60vh))`, clipPath: aboveFloor(`${drop}px + 60vh`) },
+          ],
+          { duration: GOBLIN_MS, fill: "forwards" },
+        );
+      },
+    },
     // Rolls out to the pad (it can't land: its boosters are gone), then lifts off on every
     // engine, climbs slowly, and drops its two side boosters partway up, like the real Artemis I.
     artemis: {
-      rollsIn: true,
+      quietArrival: true,
       land: () => fly([{ ...at("40vw", 0), easing: "ease-out" }, ON_PAD], 2000),
       takeOff: () => {
         Sound.rumble(ARTEMIS_MS / 1000);
@@ -173,6 +211,8 @@ const Craft = (() => {
   let ship = shipEls[0]; // the craft on the pad now
   let fuelEls = [];
   let boomTimer = 0;
+  let impactTimer = 0;
+  let hangDrop = 0; // for a hanging craft: how far, in px, it hangs above the floor
 
   sizeShips();
 
@@ -186,8 +226,18 @@ const Craft = (() => {
     const pick = choices[Math.floor(Math.random() * choices.length)];
     ship = shipEls.find((el) => el.dataset.name === pick) || shipEls[0];
     shipEls.forEach((el) => el.classList.toggle("shown", el === ship));
+    ship.style.translate = "";
+    if (FLIGHTS[ship.dataset.name].hangs) hang();
     emptyTank(slices);
     land();
+  }
+
+  // Lifts a hanging craft from the floor to just below the top of the screen. It stays
+  // there through its arrival and any explosion, since this offset isn't an animation.
+  function hang() {
+    const floor = document.getElementById("ground").getBoundingClientRect().top;
+    hangDrop = floor - ship.getBoundingClientRect().height - innerHeight * CEILING;
+    ship.style.translate = `0 ${-hangDrop}px`;
   }
 
   // Fills the bottom `level` slices of the tank and empties the rest, so the level can
@@ -243,6 +293,7 @@ const Craft = (() => {
   // Stops any flight or explosion, for leaving a mode.
   function stop() {
     clearTimeout(boomTimer);
+    clearTimeout(impactTimer);
     boomEl.getAnimations().forEach((a) => a.cancel());
     stopFlying();
     craftEl.classList.remove("lit");
@@ -306,7 +357,7 @@ const Craft = (() => {
   function land() {
     stopFlying();
     const flight = FLIGHTS[ship.dataset.name];
-    craftEl.classList.toggle("lit", !flight.rollsIn);
+    craftEl.classList.toggle("lit", !flight.quietArrival);
     flight.land().onfinish = () => craftEl.classList.remove("lit");
   }
 

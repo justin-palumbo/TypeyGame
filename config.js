@@ -58,9 +58,15 @@ const CONFIG = {
   // Each launch moves on to the next scene, looping back to the first.
   // `backdrop` floats far off in the sky: "moon", "earth" or "saturn".
   // `craters` is the crater color; leave it (or `stars`, `clouds`, `backdrop`) out for plain ground or sky.
+  // `cave` adds a rock ceiling with stalactites, and stalagmites and glowing mushrooms on the floor.
   // `craft` lists what can land there, picked at random each visit: "rocket", "airplane",
-  // "helicopter", "balloon", "blimp", "lander", "ufo" or "artemis". Leave it out for just the rocket.
+  // "helicopter", "balloon", "blimp", "lander", "ufo", "artemis" or "goblin-rocket" (which
+  // hangs from a cave ceiling and drills into the floor). Leave it out for just the rocket.
   scenes: [
+    {
+      name: "cave", sky: "#2b2320", ground: "#5a4636", craters: "#3d3027", cave: true,
+      craft: ["goblin-rocket"],
+    },
     {
       name: "earth", sky: "#bde0fe", ground: "#95d5b2", clouds: true, backdrop: "moon",
       craft: ["rocket", "airplane", "helicopter", "balloon", "blimp"],

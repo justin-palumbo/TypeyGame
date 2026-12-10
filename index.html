@@ -105,6 +105,59 @@
       transition: opacity var(--scene-fade);
     }
 
+    /* The cave: a rock ceiling along the top and stalagmites on the floor, fading in and out
+       with the scene like the stars. Their crystals and mushrooms glow softly. */
+    .cave-layer {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--scene-fade);
+    }
+
+    .cavern .cave-layer {
+      opacity: 1;
+    }
+
+    #cave-ceiling {
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 16vh;
+    }
+
+    #cave-floor {
+      left: 0;
+      bottom: var(--ground-h);
+      width: 60vw;
+      height: 20vh;
+    }
+
+    .cave-glow {
+      animation: twinkle 1.6s ease-in-out infinite alternate;
+    }
+
+    #cave-wall {
+      inset: 0;
+    }
+
+    /* Its rock base (2% up from the bottom of the drawing) just meets the floor. */
+    #cave-floor-right {
+      right: 0.5vw;
+      bottom: calc(var(--ground-h) - 0.2vh);
+      width: min(10vh, 6vw);
+      aspect-ratio: 1;
+      overflow: visible;
+    }
+
+    /* Gemstones set into the walls, a little dimmer than the floor's crystals so they sit back. */
+    .wall-gem {
+      position: absolute;
+      width: min(9vh, 8vw);
+      aspect-ratio: 80 / 70;
+      overflow: visible;
+      opacity: 0.9;
+    }
+
     .starry #stars {
       opacity: 1;
     }
@@ -259,6 +312,22 @@
 
     .ascent-flame > g {
       animation: flicker 0.12s ease-in-out infinite alternate;
+    }
+
+    /* The goblin rocket's corkscrew drill spins (its bands slide down) while its engine's going. */
+    #craft.lit .drill-bands {
+      animation: drill-spin 0.25s linear infinite;
+    }
+
+    @keyframes drill-spin {
+      to { transform: translateY(16px); }
+    }
+
+    /* Nothing stands on the pad in the cave, so it's hidden while the goblin rocket is there. */
+    #launch:has(.ship[data-name="goblin-rocket"].shown) #pad {
+      visibility: hidden;
+      height: 0;
+      border-width: 0;
     }
 
     /* Propellers and rotors, seen from the side, spin by squashing back and forth. */
@@ -755,6 +824,90 @@
 <body class="on-title">
   <div id="stars" aria-hidden="true"></div>
 
+  <!-- A glowing crystal cluster for the cave, drawn once and reused. It takes its color from
+       `color` wherever it's used: blue, pink or purple. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <symbol id="crystal" viewBox="0 0 100 100" overflow="visible">
+        <!-- the glow: two faint rings of its own color (a gradient couldn't pick up the color) -->
+        <g class="cave-glow" fill="currentColor">
+          <circle cx="50" cy="58" r="50" opacity="0.12" />
+          <circle cx="50" cy="58" r="34" opacity="0.18" />
+        </g>
+        <g class="outline" fill="currentColor" style="stroke-width: 3">
+          <path d="M38 92 L22 60 L25 44 L35 50 L45 90 Z" />
+          <path d="M62 92 L76 54 L85 60 L79 77 L57 92 Z" />
+          <path d="M43 92 L40 40 L50 16 L60 40 L57 92 Z" />
+        </g>
+        <path fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.6" d="M50 22 V86 M28 52 L38 84 M78 62 L70 82" />
+        <path class="outline" fill="#2a201b" style="stroke-width: 3" d="M14 98 L20 90 Q50 82 80 90 L86 98 Z" />
+      </symbol>
+
+      <!-- A cut gemstone set into the cave wall, glowing in its `color`: an eight-sided stone
+           (an emerald cut) with a flat top, facets from its corners, a glint, and a rough rock
+           setting around it. -->
+      <symbol id="gem" viewBox="0 0 80 70" overflow="visible">
+        <g class="cave-glow" fill="currentColor">
+          <ellipse cx="40" cy="35" rx="50" ry="45" opacity="0.1" />
+          <ellipse cx="40" cy="35" rx="38" ry="33" opacity="0.15" />
+        </g>
+        <path class="outline" fill="#3e322b" style="stroke-width: 3"
+              d="M2 20 C0 8 12 0 26 1 L56 0 C70 1 80 8 79 22 L80 48 C80 62 68 70 54 69 L24 70 C10 70 0 60 1 48 Z" />
+        <path class="outline" fill="currentColor" style="stroke-width: 3" d="M20 8 H60 L71 19 V51 L60 62 H20 L9 51 V19 Z" />
+        <path fill="#ffffff" opacity="0.3" d="M28 19 H52 L59 26 V44 L52 51 H28 L21 44 V26 Z" />
+        <path fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round"
+              d="M28 19 H52 L59 26 V44 L52 51 H28 L21 44 V26 Z M20 8 L28 19 M60 8 L52 19 M71 19 L59 26 M71 51 L59 44 M60 62 L52 51 M20 62 L28 51 M9 51 L21 44 M9 19 L21 26" />
+        <path fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8" d="M27 25 L36 25 M24 31 V36" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Gemstones glowing in the cave's back walls, around the edges, clear of the word. -->
+  <div class="cave-layer" id="cave-wall" aria-hidden="true">
+    <svg class="wall-gem" viewBox="0 0 80 70" style="left: 3vw; top: 38vh; color: #7fdbff"><use href="#gem" /></svg>
+    <svg class="wall-gem" viewBox="0 0 80 70" style="left: 24vw; top: 62vh; color: #ff8fd8"><use href="#gem" /></svg>
+    <svg class="wall-gem" viewBox="0 0 80 70" style="left: 58vw; top: 64vh; color: #c77dff"><use href="#gem" /></svg>
+    <svg class="wall-gem" viewBox="0 0 80 70" style="left: 74vw; top: 30vh; color: #7fdbff"><use href="#gem" /></svg>
+  </div>
+
+  <!-- A blue floor crystal near the right-hand edge, just right of where the goblin rocket digs in. -->
+  <svg class="cave-layer" id="cave-floor-right" viewBox="0 0 100 100" aria-hidden="true">
+    <use href="#crystal" style="color: #7fdbff" />
+  </svg>
+
+  <!-- The cave's rock ceiling, stalactites and glowing crystals, for scenes with `cave`. -->
+  <svg class="cave-layer" id="cave-ceiling" viewBox="0 0 1600 160" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <path class="outline" fill="#1f1815" d="M-10 -10 H1610 V46 Q1540 62 1480 48 Q1420 34 1360 52 Q1290 70 1220 50 Q1150 34 1080 54 Q1010 70 940 48 Q870 30 800 50 Q730 68 660 46 Q590 30 520 52 Q450 70 380 48 Q310 30 240 50 Q170 66 100 46 Q50 34 -10 48 Z" />
+      <path class="outline" fill="#3e322b" d="M60 46 L84 140 L104 48 Z" />
+      <path class="outline" fill="#3e322b" d="M200 48 L215 110 L232 50 Z" />
+      <path class="outline" fill="#3e322b" d="M310 42 L330 150 L352 44 Z" />
+      <path class="outline" fill="#3e322b" d="M455 54 L466 100 L480 56 Z" />
+      <path class="outline" fill="#3e322b" d="M580 40 L604 132 L626 42 Z" />
+      <path class="outline" fill="#3e322b" d="M740 52 L752 104 L766 54 Z" />
+      <path class="outline" fill="#3e322b" d="M880 44 L902 146 L926 46 Z" />
+      <path class="outline" fill="#3e322b" d="M1040 52 L1056 118 L1074 54 Z" />
+      <path class="outline" fill="#3e322b" d="M1170 46 L1192 138 L1214 48 Z" />
+      <path class="outline" fill="#3e322b" d="M1310 52 L1324 112 L1340 54 Z" />
+      <path class="outline" fill="#3e322b" d="M1440 44 L1462 142 L1486 46 Z" />
+      <path class="outline" fill="#3e322b" d="M1550 50 L1564 106 L1580 52 Z" />
+      <path class="cave-glow outline" fill="#7fdbff" style="stroke-width: 3" d="M140 40 L150 16 L160 40 Z" />
+      <path class="cave-glow outline" fill="#7fdbff" style="stroke-width: 3" d="M530 40 L540 16 L550 40 Z" />
+      <path class="cave-glow outline" fill="#7fdbff" style="stroke-width: 3" d="M810 40 L820 16 L830 40 Z" />
+      <path class="cave-glow outline" fill="#7fdbff" style="stroke-width: 3" d="M1110 40 L1120 16 L1130 40 Z" />
+      <path class="cave-glow outline" fill="#7fdbff" style="stroke-width: 3" d="M1380 40 L1390 16 L1400 40 Z" />
+  </svg>
+  <!-- ...and its stalagmites and glowing mushrooms, on the floor at the left, clear of the craft. -->
+  <svg class="cave-layer" id="cave-floor" viewBox="0 0 960 200" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+    <path class="outline" fill="#3e322b" d="M40 200 L70 90 L100 200 Z M160 200 L178 130 L196 200 Z M520 200 L555 70 L590 200 Z M700 200 L716 140 L732 200 Z" />
+    <rect class="outline" x="292" y="168" width="16" height="32" fill="#f1e3c8" />
+    <path class="cave-glow outline" fill="#7fdbff" d="M266 172 Q300 128 334 172 Z" />
+    <rect class="outline" x="416" y="180" width="12" height="20" fill="#f1e3c8" />
+    <path class="cave-glow outline" fill="#b388ff" d="M398 184 Q422 150 446 184 Z" style="animation-delay: -0.8s" />
+    <!-- square boxes (the crystal is drawn square), sized so each rock base meets the floor -->
+    <use href="#crystal" x="200" y="112" width="90" height="90" style="color: #7fdbff" />
+    <use href="#crystal" x="610" y="102" width="100" height="100" style="color: #ff8fd8" />
+  </svg>
+
   <!-- Far-off things in the sky; each scene's `backdrop` in config.js picks one. -->
   <svg class="backdrop" data-name="moon" viewBox="0 0 100 100" aria-hidden="true">
     <circle class="outline" cx="50" cy="50" r="44" fill="#f8f9fa" />
@@ -867,6 +1020,52 @@
         <g data-fuel clip-path="url(#tank-clip)"></g>
         <rect x="49" y="110" width="5" height="44" rx="2.5" fill="#ffffff" opacity="0.6" />
         <use class="outline" href="#tank" fill="none" />
+      </svg>
+
+      <!-- The goblin rocket: hangs nose-down from the cave ceiling on a cable, fires downward,
+           and drills into the floor (see craft.js). Its tail and engine are at the top, its
+           corkscrew drill at the bottom. -->
+      <svg class="ship" data-name="goblin-rocket" viewBox="0 0 120 240" aria-hidden="true">
+        <defs>
+          <path id="goblin-body" d="M36 30 H84 V168 Q84 182 72 186 H48 Q36 182 36 168 Z" />
+          <rect id="goblin-tank" data-tank x="50" y="72" width="20" height="84" rx="10" />
+          <clipPath id="goblin-tank-clip"><use href="#goblin-tank" /></clipPath>
+          <path id="goblin-drill" d="M40 190 H80 L60 238 Z" />
+          <clipPath id="goblin-drill-clip"><use href="#goblin-drill" /></clipPath>
+        </defs>
+
+        <!-- the cable it hangs from, up off the top of the screen; it lets go at launch -->
+        <g class="goblin-cable" data-moves>
+          <path fill="none" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round" d="M16 12 L60 -40 L104 12 M60 -40 V-1200" />
+        </g>
+        <g class="flame up">
+          <path class="outline" fill="#ff8c42" d="M46 14 C44 -8 56 -18 60 -44 C64 -18 76 -8 74 14 Z" />
+          <path fill="#ffd23f" d="M52 14 C51 -2 57 -10 60 -26 C63 -10 69 -2 68 14 Z" />
+        </g>
+
+        <path class="outline" fill="#c8553d" d="M38 66 L14 36 L14 12 L38 38 Z M82 66 L106 36 L106 12 L82 38 Z" />
+        <use class="outline" href="#goblin-body" fill="#7a9a6a" />
+        <path class="outline" fill="#868e96" d="M46 32 H74 L78 14 H42 Z" />
+        <!-- a goblin-made patch, and rivets down both sides -->
+        <rect class="outline" x="68" y="160" width="13" height="13" fill="#a3b18a" style="stroke-width: 3" />
+        <g fill="#1b1b1b">
+          <circle cx="41" cy="44" r="2" /><circle cx="41" cy="84" r="2" /><circle cx="41" cy="124" r="2" /><circle cx="41" cy="164" r="2" />
+          <circle cx="79" cy="44" r="2" /><circle cx="79" cy="84" r="2" /><circle cx="79" cy="124" r="2" />
+        </g>
+        <circle class="outline" cx="60" cy="52" r="10" fill="#a0e7ff" />
+        <circle cx="57" cy="49" r="3" fill="#ffffff" />
+
+        <use href="#goblin-tank" fill="#e9e4f7" />
+        <g data-fuel clip-path="url(#goblin-tank-clip)"></g>
+        <use class="outline" href="#goblin-tank" fill="none" />
+
+        <rect class="outline" x="38" y="182" width="44" height="9" rx="3" fill="#495057" />
+        <use href="#goblin-drill" fill="#ced4da" />
+        <g clip-path="url(#goblin-drill-clip)">
+          <path class="drill-bands" fill="none" stroke="#6c757d" stroke-width="5"
+                d="M30 160 L90 174 M30 176 L90 190 M30 192 L90 206 M30 208 L90 222 M30 224 L90 238 M30 240 L90 254 M30 256 L90 270" />
+        </g>
+        <use class="outline" href="#goblin-drill" fill="none" />
       </svg>
 
       <svg class="ship" data-name="ufo" viewBox="0 0 160 100" aria-hidden="true">
